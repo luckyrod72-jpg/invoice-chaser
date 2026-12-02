@@ -1,0 +1,244 @@
+{
+  "name": "B4 — Overdue Invoice Chaser: Collection",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": "GOOGLE_SHEETS_CONNECTION_PLACEHOLDER"
+      },
+      "mapper": {
+        "from": "drive",
+        "spreadsheetId": "INVOICE_SPREADSHEET_ID_PLACEHOLDER",
+        "sheetId": "INVOICE_SHEET_TAB_PLACEHOLDER",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "filter": [
+          [
+            {
+              "a": "H",
+              "b": "Outstanding",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "sortOrder": "asc",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read outstanding invoices"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "testInbox",
+            "value": "TEST_INBOX_PLACEHOLDER"
+          },
+          {
+            "name": "senderName",
+            "value": "SENDER_NAME_PLACEHOLDER"
+          },
+          {
+            "name": "today",
+            "value": "{{formatDate(now; \"YYYY-MM-DD\"; \"America/Los_Angeles\")}}"
+          },
+          {
+            "name": "daysPastDue",
+            "value": "{{round((parseNumber(formatDate(parseDate(formatDate(now; \"YYYY-MM-DD\"; \"America/Los_Angeles\"); \"YYYY-MM-DD\"; \"UTC\"); \"X\")) - parseNumber(formatDate(parseDate(1.`6`; \"YYYY-MM-DD\"; \"UTC\"); \"X\"))) / 86400)}}"
+          },
+          {
+            "name": "firstName",
+            "value": "{{first(split(1.`2`; \" \"))}}"
+          },
+          {
+            "name": "lastStage",
+            "value": "{{ifempty(parseNumber(1.`8`); 0)}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Normalize fields"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "stage",
+            "value": "{{if(2.daysPastDue < 0; 0; if(2.daysPastDue < 7; 1; if(2.daysPastDue < 14; 2; if(2.daysPastDue < 21; 3; 4))))}}"
+          },
+          {
+            "name": "stageLabel",
+            "value": "{{if(2.daysPastDue < 7; \"Payment reminder\"; if(2.daysPastDue < 14; \"Following up\"; if(2.daysPastDue < 21; \"Overdue, please confirm a payment date\"; \"Final reminder\")))}}"
+          },
+          {
+            "name": "recipient",
+            "value": "{{ifempty(2.testInbox; 1.`3`)}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Stage + recipient"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": "ANTHROPIC_CONNECTION_PLACEHOLDER"
+      },
+      "filter": {
+        "name": "Due or overdue, stage not yet chased",
+        "conditions": [
+          [
+            {
+              "a": "{{6.stage}}",
+              "b": "0",
+              "o": "number:greater"
+            },
+            {
+              "a": "{{6.stage}}",
+              "b": "{{2.lastStage}}",
+              "o": "number:greater"
+            },
+            {
+              "a": "{{1.`7`}}",
+              "b": "Outstanding",
+              "o": "text:equal:ci"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "model": "claude-sonnet-5-5",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Write the body of a payment reminder email for an unpaid invoice. We are the business that issued the invoice; the reader is our customer, who owes it. Plain text, under 120 words.\n\nFacts — use only these. Never invent fees, penalties, interest, late charges, new due dates, legal action, or any consequence. Never threaten.\n- Contact first name: {{2.firstName}}\n- Customer business (the business that owes this invoice — never describe the invoice as \"from\" them): {{1.`1`}}\n- Invoice number: {{1.`0`}}\n- Amount due: ${{formatNumber(1.`4`; 2; \".\"; \",\")}}\n- Issued: {{1.`5`}}\n- Due date: {{1.`6`}}\n- Days past due: {{2.daysPastDue}} (0 means it is due today)\n\nReminder stage: {{6.stage}} of 4. Match the tone to the stage:\n1 = friendly heads-up that the invoice is due.\n2 = polite follow-up; the invoice is now past due.\n3 = firm and direct; ask them to confirm a payment date.\n4 = final courteous reminder; firm, and invite a quick call if something is holding payment up.\n\nRules:\n- Greet them by first name.\n- State the invoice number, the amount, and the due date exactly as given.\n- Ask them to reply if it has already been paid or if anything on the invoice is unclear.\n- Do not set or imply any deadline (no \"today\", \"by Friday\", \"within X days\") unless it is in the facts.\n- No subject line, no placeholders, no prices or terms other than the facts above.\n- End with this sign-off exactly:\nThanks,\n{{2.senderName}}\n\nOutput only the email body."
+              }
+            ],
+            "inputType": "multiple"
+          }
+        ],
+        "metadata": {},
+        "thinking": {
+          "type": "disabled"
+        },
+        "container": {},
+        "max_tokens": 500,
+        "temperature": 0.3,
+        "tool_choice": {},
+        "outputFormat": {
+          "type": "text"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Draft reminder (Claude)"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": "GMAIL_SEND_CONNECTION_PLACEHOLDER"
+      },
+      "mapper": {
+        "to": [
+          "{{6.recipient}}"
+        ],
+        "subject": "{{if(2.testInbox; \"[TEST] \"; \"\")}}Invoice {{1.`0`}}: {{6.stageLabel}}",
+        "bodyType": "rawHtml",
+        "content": "<div style=\"white-space:pre-wrap\">{{3.textResponse}}</div>"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Send reminder"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": "GOOGLE_SHEETS_CONNECTION_PLACEHOLDER"
+      },
+      "mapper": {
+        "from": "drive",
+        "spreadsheetId": "INVOICE_SPREADSHEET_ID_PLACEHOLDER",
+        "sheetId": "INVOICE_SHEET_TAB_PLACEHOLDER",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "rowNumber": "{{1.`__ROW_NUMBER__`}}",
+        "values": {
+          "8": "{{6.stage}}",
+          "9": "{{2.today}}"
+        },
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Record stage sent"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false,
+      "slots": null
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
