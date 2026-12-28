@@ -28,7 +28,3 @@ Make · Google Sheets · Gmail · Anthropic Claude
 ## What a client version looks like
 
 The same two scenarios wired to your invoicing or payment processor, so real payment events — not a manual report — stop the chasing. Your wording at each stage, a daily summary of what was sent and what got paid, and a named person who handles replies and decides when an account moves past the final reminder to a phone call.
-
----
-
-Implemented from the Maker Zero curriculum by Nick Saraev. Built, tested, and documented by Roderick Adams.
