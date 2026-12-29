@@ -15,7 +15,7 @@ Most late payment is an attention problem, not a refusal. But chasing by hand is
 
 ## Evidence it works
 
-One final run, start to finish, on a seeded sheet of five fictional invoices (December 1, 2026) — full record in `TEST-RECORD.md`, canvases in `screenshots/`:
+One final run, start to finish, on a seeded sheet of five fictional invoices (December 1, 2026) — full record in `TEST-RECORD.md`:
 
 - Of four outstanding invoices, exactly two were chased: one due that day (stage 1) and one 16 days past due (stage 3). A not-yet-due invoice was skipped, and an invoice whose stage 2 had already been sent was not repeated.
 - Both reminder emails are reproduced verbatim in the test record — amounts, invoice numbers, and due dates match the sheet exactly; the tone visibly escalates from stage 1 to stage 3; no invented fees or deadlines.
