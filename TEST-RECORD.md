@@ -18,7 +18,7 @@ Dummy data only. Every email went to the test inbox Rod controls. No real client
 
 ## 1. Sheet before the run (seed state)
 
-![Sheet before](screenshots/01-sheet-before-final-run.png)
+*[Image from the run — "Sheet before" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 | Invoice | Contact | Amount | Due Date | Status | Last Stage Sent | Days past due (12-01) | Expected |
 |---|---|---|---|---|---|---|---|
@@ -44,8 +44,8 @@ Dummy data only. Every email went to the test inbox Rod controls. No real client
 | 4 Send reminder (Gmail) | 2 | both delivered to the test inbox |
 | 5 Record stage sent (Update a Row) | 2 | rows 3 and 4 updated |
 
-![Collection canvas, final run](screenshots/02-canvas-collection-final-run.jpg)
-![Claude module output, final run](screenshots/03-claude-module-output-final-run.png)
+*[Image from the run — "Collection canvas, final run" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
+*[Image from the run — "Claude module output, final run" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 ### Emails received in the test inbox (5:34 PM, verbatim)
 
@@ -79,15 +79,15 @@ Checks:
 - The tone escalates from stage 1 to stage 3.
 - Nothing went to the fictional `@example.com` client addresses: the recipient was the test inbox override.
 
-![Test inbox list](screenshots/04-test-inbox-list.jpg)
-![INV-1003 as received](screenshots/05-test-inbox-INV-1003-stage3.jpg)
-![INV-1002 as received](screenshots/06-test-inbox-INV-1002-stage1.jpg)
+*[Image from the run — "Test inbox list" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
+*[Image from the run — "INV-1003 as received" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
+*[Image from the run — "INV-1002 as received" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 The inbox list also shows two earlier **5:31 PM** copies. Those come from the development run, before the prompt fix, and are not part of this record. See "Before the final run" below.
 
 ### Sheet after the Collection run
 
-![Sheet after collection](screenshots/07-sheet-after-collection.png)
+*[Image from the run — "Sheet after collection" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 | Invoice | Last Stage Sent | Last Reminder Date | Changed? |
 |---|---|---|---|
@@ -114,11 +114,11 @@ Every other column was left exactly as it was.
 | 3 Mark paid | 1 | Status, Paid Date and Payment Reference updated |
 | 4 Acknowledge | 1 | 200 + JSON |
 
-![Payment Update canvas, final run](screenshots/08-canvas-payment-update-final-run.jpg)
+*[Image from the run — "Payment Update canvas, final run" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 ### Sheet after the Payment Update run
 
-![Sheet after payment](screenshots/09-sheet-after-payment-update.png)
+*[Image from the run — "Sheet after payment" — not retained in this repo; the results it showed are recorded in the tables and text around it.]*
 
 | Invoice | Status | Paid Date | Payment Reference |
 |---|---|---|---|
